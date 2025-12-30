@@ -37,15 +37,6 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="resources"
-        options={{
-          title: t.nav.resources,
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="layers" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="parking"
         options={{
           title: t.nav.parking,
@@ -61,6 +52,12 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" size={size} color={color} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="resources"
+        options={{
+          href: null,
         }}
       />
     </Tabs>
