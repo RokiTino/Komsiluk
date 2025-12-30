@@ -1,4 +1,5 @@
 import { generateText } from '@fastshot/ai';
+import type { Language } from '@/context/LanguageContext';
 
 export interface ModerationResult {
   isApproved: boolean;
@@ -6,12 +7,22 @@ export interface ModerationResult {
   suggestion?: string;
 }
 
+const languageInstructions = {
+  mk: 'Respond in Macedonian (Macedonian Cyrillic script)',
+  sq: 'Respond in Albanian',
+  en: 'Respond in English',
+};
+
 /**
  * Moderate text content using Newell AI to ensure community guidelines
  * @param content The text content to moderate
+ * @param language The user's selected language
  * @returns ModerationResult with approval status and feedback
  */
-export async function moderateContent(content: string): Promise<ModerationResult> {
+export async function moderateContent(
+  content: string,
+  language: Language = 'en'
+): Promise<ModerationResult> {
   if (!content || content.trim().length === 0) {
     return {
       isApproved: false,
@@ -20,7 +31,7 @@ export async function moderateContent(content: string): Promise<ModerationResult
   }
 
   try {
-    const prompt = `You are a community content moderator for a neighborhood app. Analyze the following message and determine if it maintains a friendly and helpful tone appropriate for a community setting.
+    const prompt = `You are a community content moderator for a neighborhood app called Комшилук (Komshiluk). Analyze the following message and determine if it maintains a friendly and helpful tone appropriate for a community setting.
 
 Message: "${content}"
 
@@ -29,6 +40,8 @@ Evaluate based on:
 2. Is it helpful to the community?
 3. Does it avoid offensive language, personal attacks, or inappropriate content?
 4. Is it constructive rather than purely negative?
+
+${languageInstructions[language]}.
 
 Respond in this exact format:
 APPROVED: [YES or NO]
@@ -64,11 +77,17 @@ SUGGESTION: [How to improve the message if not approved, otherwise leave blank]`
 /**
  * Get AI suggestions for improving a post
  * @param content The original content
+ * @param language The user's selected language
  * @returns Improved version of the content
  */
-export async function getSuggestionForImprovement(content: string): Promise<string> {
+export async function getSuggestionForImprovement(
+  content: string,
+  language: Language = 'en'
+): Promise<string> {
   try {
-    const prompt = `Rewrite the following message to make it more friendly, helpful, and appropriate for a neighborhood community app. Keep the core message but improve the tone:
+    const prompt = `Rewrite the following message to make it more friendly, helpful, and appropriate for a neighborhood community app called Комшилук (Komshiluk). Keep the core message but improve the tone.
+
+${languageInstructions[language]}.
 
 Original: "${content}"
 

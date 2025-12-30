@@ -10,10 +10,12 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { useLanguage, translate } from '@/context/LanguageContext';
 import { Colors, Spacing, BorderRadius, Typography, Shadows } from '@/constants/theme';
 import { CarpoolMatch, ToolItem } from '@/types';
 
 export default function ResourcesScreen() {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'tools' | 'carpooling'>('carpooling');
 
   const carpoolMatches: CarpoolMatch[] = [
@@ -72,7 +74,7 @@ export default function ResourcesScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Resources & Commute</Text>
+        <Text style={styles.title}>{t.resources.title}</Text>
       </View>
 
       {/* Tab Selector */}
@@ -82,7 +84,7 @@ export default function ResourcesScreen() {
           onPress={() => setActiveTab('tools')}
         >
           <Text style={[styles.tabText, activeTab === 'tools' && styles.tabTextActive]}>
-            Tool Library
+            {t.resources.toolLibrary}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -90,7 +92,7 @@ export default function ResourcesScreen() {
           onPress={() => setActiveTab('carpooling')}
         >
           <Text style={[styles.tabText, activeTab === 'carpooling' && styles.tabTextActive]}>
-            Carpooling
+            {t.resources.carpooling}
           </Text>
         </TouchableOpacity>
       </View>
@@ -101,8 +103,8 @@ export default function ResourcesScreen() {
             {/* AI Matcher Banner */}
             <View style={styles.aiBanner}>
               <View style={styles.aiBannerContent}>
-                <Text style={styles.aiBannerTitle}>Newell AI Commute</Text>
-                <Text style={styles.aiBannerTitle}>Matcher 🚗</Text>
+                <Text style={styles.aiBannerTitle}>{t.resources.aiCommuteMatcher}</Text>
+                <Text style={styles.aiBannerTitle}>🚗</Text>
               </View>
               <View style={styles.dotsContainer}>
                 <View style={[styles.dot, styles.dotActive]} />
@@ -117,11 +119,11 @@ export default function ResourcesScreen() {
                 <View style={styles.matchHeader}>
                   <Image source={{ uri: match.profileImage }} style={styles.avatar} />
                   <View style={styles.matchInfo}>
-                    <Text style={styles.matchLabel}>Best Match:</Text>
+                    <Text style={styles.matchLabel}>{t.resources.bestMatch}:</Text>
                     <Text style={styles.matchName}>{match.name}</Text>
                     <Text style={styles.matchDetails}>
-                      {match.routeOverlap}% Route Overlap • Departs {match.departureTime} •{' '}
-                      {match.seatsOpen} seats open
+                      {translate(t.resources.routeOverlap, { percent: String(match.routeOverlap) })} • {translate(t.resources.departs, { time: match.departureTime })} •{' '}
+                      {translate(t.resources.seatsOpen, { count: String(match.seatsOpen) })}
                     </Text>
                   </View>
                 </View>
@@ -129,7 +131,7 @@ export default function ResourcesScreen() {
                   style={styles.connectButton}
                   onPress={() => handleConnect(match.name)}
                 >
-                  <Text style={styles.connectButtonText}>Connect</Text>
+                  <Text style={styles.connectButtonText}>{t.resources.connect}</Text>
                 </TouchableOpacity>
               </View>
             ))}
@@ -138,26 +140,26 @@ export default function ResourcesScreen() {
 
         {activeTab === 'tools' && (
           <>
-            <Text style={styles.sectionTitle}>Available Tools</Text>
+            <Text style={styles.sectionTitle}>{t.resources.availableTools}</Text>
             {tools.map((tool) => (
               <View key={tool.id} style={styles.toolCard}>
                 <View style={styles.toolHeader}>
                   <Image source={{ uri: tool.ownerImage }} style={styles.toolAvatar} />
                   <View style={styles.toolInfo}>
                     <Text style={styles.toolName}>{tool.name}</Text>
-                    <Text style={styles.toolOwner}>Owned by {tool.owner}</Text>
+                    <Text style={styles.toolOwner}>{translate(t.resources.ownedBy, { name: tool.owner })}</Text>
                     <Text style={styles.toolCategory}>{tool.category}</Text>
                   </View>
                 </View>
                 {tool.available ? (
                   <TouchableOpacity style={styles.requestButton}>
-                    <Text style={styles.requestButtonText}>Request to Borrow</Text>
+                    <Text style={styles.requestButtonText}>{t.resources.requestToBorrow}</Text>
                   </TouchableOpacity>
                 ) : (
                   <View style={styles.borrowedBadge}>
                     <Ionicons name="time" size={16} color={Colors.warmAmber} />
                     <Text style={styles.borrowedText}>
-                      Borrowed by {tool.borrowedBy} • Due {tool.dueDate}
+                      {translate(t.resources.borrowedBy, { name: tool.borrowedBy || 'You' })} • {translate(t.resources.due, { date: tool.dueDate || 'Tomorrow' })}
                     </Text>
                   </View>
                 )}

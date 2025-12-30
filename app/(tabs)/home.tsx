@@ -13,10 +13,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useUser } from '@/context/UserContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { Colors, Spacing, BorderRadius, Typography, Shadows } from '@/constants/theme';
 
 export default function HomeScreen() {
   const { userProfile } = useUser();
+  const { t } = useLanguage();
   const router = useRouter();
   const [showActionMenu, setShowActionMenu] = useState(false);
 
@@ -52,7 +54,7 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <View>
           <Text style={styles.logo}>
-            Neighborhood<Text style={styles.logoHighlight}>hub</Text>
+            {t.appName}
           </Text>
           <View style={styles.locationRow}>
             <Ionicons name="location" size={14} color={Colors.communityGreen} />
@@ -66,13 +68,13 @@ export default function HomeScreen() {
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.sectionTitle}>Happening Now</Text>
+        <Text style={styles.sectionTitle}>{t.home.title}</Text>
 
         {/* Urgent Alert */}
         <View style={[styles.card, styles.urgentCard]}>
           <View style={styles.urgentHeader}>
             <Ionicons name="warning" size={20} color={Colors.warmAmber} />
-            <Text style={styles.urgentLabel}>Urgent:</Text>
+            <Text style={styles.urgentLabel}>{t.home.urgent}:</Text>
           </View>
           <Text style={styles.cardTitle}>Main Gate Broken</Text>
           <Text style={styles.cardDescription}>Maintenance notified.</Text>
@@ -82,7 +84,7 @@ export default function HomeScreen() {
         <View style={[styles.card, styles.suggestionCard]}>
           <View style={styles.suggestionHeader}>
             <Ionicons name="bulb" size={20} color={Colors.communityGreen} />
-            <Text style={styles.suggestionLabel}>Newell AI Suggestion:</Text>
+            <Text style={styles.suggestionLabel}>{t.home.aiSuggestion}:</Text>
           </View>
           <View style={styles.suggestionContent}>
             <Ionicons name="car" size={24} color={Colors.communityGreen} />
@@ -97,7 +99,7 @@ export default function HomeScreen() {
         <View style={styles.card}>
           <View style={styles.eventHeader}>
             <Ionicons name="calendar" size={20} color={Colors.text} />
-            <Text style={styles.eventLabel}>Event</Text>
+            <Text style={styles.eventLabel}>{t.home.event}</Text>
           </View>
           <View style={styles.eventContent}>
             <Text style={styles.eventIcon}>🎉</Text>
@@ -110,7 +112,7 @@ export default function HomeScreen() {
         </View>
 
         {/* Community Board Section */}
-        <Text style={styles.sectionTitle}>Community Board</Text>
+        <Text style={styles.sectionTitle}>{t.home.communityBoard}</Text>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>New Recycling Guidelines</Text>
           <Text style={styles.cardDescription}>
@@ -139,7 +141,7 @@ export default function HomeScreen() {
       >
         <Pressable style={styles.modalOverlay} onPress={() => setShowActionMenu(false)}>
           <View style={styles.actionMenu}>
-            <Text style={styles.actionMenuTitle}>Quick Actions</Text>
+            <Text style={styles.actionMenuTitle}>{t.home.quickActions}</Text>
 
             <TouchableOpacity
               style={styles.actionItem}
@@ -149,8 +151,8 @@ export default function HomeScreen() {
                 <Ionicons name="chatbubble" size={24} color={Colors.white} />
               </View>
               <View style={styles.actionContent}>
-                <Text style={styles.actionTitle}>Create Post</Text>
-                <Text style={styles.actionDescription}>Share with your community</Text>
+                <Text style={styles.actionTitle}>{t.home.createPost}</Text>
+                <Text style={styles.actionDescription}>{t.home.shareWithCommunity}</Text>
               </View>
             </TouchableOpacity>
 
@@ -162,8 +164,8 @@ export default function HomeScreen() {
                 <Ionicons name="warning" size={24} color={Colors.white} />
               </View>
               <View style={styles.actionContent}>
-                <Text style={styles.actionTitle}>Report Issue</Text>
-                <Text style={styles.actionDescription}>AI-powered issue detection</Text>
+                <Text style={styles.actionTitle}>{t.home.reportIssue}</Text>
+                <Text style={styles.actionDescription}>{t.home.aiPoweredDetection}</Text>
               </View>
             </TouchableOpacity>
 
@@ -175,8 +177,8 @@ export default function HomeScreen() {
                 <Ionicons name="car" size={24} color={Colors.white} />
               </View>
               <View style={styles.actionContent}>
-                <Text style={styles.actionTitle}>Offer Carpool</Text>
-                <Text style={styles.actionDescription}>Help neighbors commute</Text>
+                <Text style={styles.actionTitle}>{t.home.offerCarpool}</Text>
+                <Text style={styles.actionDescription}>{t.home.helpNeighborsCommute}</Text>
               </View>
             </TouchableOpacity>
 
@@ -188,8 +190,8 @@ export default function HomeScreen() {
                 <Ionicons name="construct" size={24} color={Colors.white} />
               </View>
               <View style={styles.actionContent}>
-                <Text style={styles.actionTitle}>Share Tool</Text>
-                <Text style={styles.actionDescription}>Add to tool library</Text>
+                <Text style={styles.actionTitle}>{t.home.shareTool}</Text>
+                <Text style={styles.actionDescription}>{t.home.addToToolLibrary}</Text>
               </View>
             </TouchableOpacity>
           </View>

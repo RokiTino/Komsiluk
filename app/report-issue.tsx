@@ -16,6 +16,7 @@ import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as Haptics from 'expo-haptics';
 import { useImageAnalysis } from '@fastshot/ai';
+import { useLanguage } from '@/context/LanguageContext';
 import { Colors, Spacing, BorderRadius, Typography, Shadows } from '@/constants/theme';
 
 interface AIAnalysis {
@@ -26,6 +27,7 @@ interface AIAnalysis {
 
 export default function ReportIssueScreen() {
   const router = useRouter();
+  const { t, language } = useLanguage();
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -38,7 +40,7 @@ export default function ReportIssueScreen() {
     },
     onError: (error) => {
       console.error('AI Analysis error:', error);
-      Alert.alert('Analysis Failed', 'Could not analyze the image. Please try again.');
+      Alert.alert(t.reportIssue.analysisFailed, t.reportIssue.analysisError);
     },
   });
 
@@ -98,7 +100,7 @@ export default function ReportIssueScreen() {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (status !== 'granted') {
-      Alert.alert('Permission Required', 'Please grant camera roll permissions to upload an image.');
+      Alert.alert(t.reportIssue.permissionRequired, t.reportIssue.libraryPermission);
       return;
     }
 
@@ -115,9 +117,15 @@ export default function ReportIssueScreen() {
       setAiAnalysis(null);
 
       // Analyze the image with AI
+      const languageInstruction = language === 'mk'
+        ? 'Respond in Macedonian (Macedonian Cyrillic script).'
+        : language === 'sq'
+        ? 'Respond in Albanian.'
+        : 'Respond in English.';
+
       await analyzeImage({
         imageUrl: uri,
-        prompt: 'Analyze this image and describe what issue or problem you see. Focus on identifying any safety hazards, broken infrastructure, or maintenance issues. Describe the severity and what action should be taken.',
+        prompt: `Analyze this image and describe what issue or problem you see. Focus on identifying any safety hazards, broken infrastructure, or maintenance issues. Describe the severity and what action should be taken. ${languageInstruction}`,
       });
     }
   };
@@ -126,7 +134,7 @@ export default function ReportIssueScreen() {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
 
     if (status !== 'granted') {
-      Alert.alert('Permission Required', 'Please grant camera permissions to take a photo.');
+      Alert.alert(t.reportIssue.permissionRequired, t.reportIssue.cameraPermission);
       return;
     }
 
@@ -142,26 +150,32 @@ export default function ReportIssueScreen() {
       setAiAnalysis(null);
 
       // Analyze the image with AI
+      const languageInstruction = language === 'mk'
+        ? 'Respond in Macedonian (Macedonian Cyrillic script).'
+        : language === 'sq'
+        ? 'Respond in Albanian.'
+        : 'Respond in English.';
+
       await analyzeImage({
         imageUrl: uri,
-        prompt: 'Analyze this image and describe what issue or problem you see. Focus on identifying any safety hazards, broken infrastructure, or maintenance issues. Describe the severity and what action should be taken.',
+        prompt: `Analyze this image and describe what issue or problem you see. Focus on identifying any safety hazards, broken infrastructure, or maintenance issues. Describe the severity and what action should be taken. ${languageInstruction}`,
       });
     }
   };
 
   const handleSubmit = () => {
     if (!imageUri) {
-      Alert.alert('Missing Photo', 'Please upload a photo of the issue.');
+      Alert.alert(t.reportIssue.missingPhoto, t.reportIssue.uploadPhotoPrompt);
       return;
     }
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     Alert.alert(
-      'Report Submitted',
-      'Your issue has been reported to the community and management.',
+      t.reportIssue.reportSubmitted,
+      t.reportIssue.reportSuccess,
       [
         {
-          text: 'OK',
+          text: t.common.ok,
           onPress: () => router.back(),
         },
       ]
@@ -185,7 +199,7 @@ export default function ReportIssueScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <Ionicons name="chevron-back" size={24} color={Colors.text} />
         </TouchableOpacity>
-        <Text style={styles.title}>Report Issue</Text>
+        <Text style={styles.title}>{t.reportIssue.title}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -207,15 +221,15 @@ export default function ReportIssueScreen() {
         ) : (
           <View style={styles.uploadContainer}>
             <Ionicons name="camera-outline" size={48} color={Colors.gray400} />
-            <Text style={styles.uploadText}>Upload a photo of the issue</Text>
+            <Text style={styles.uploadText}>{t.reportIssue.uploadPhoto}</Text>
             <View style={styles.uploadButtons}>
               <TouchableOpacity style={styles.uploadButton} onPress={takePhoto}>
                 <Ionicons name="camera" size={20} color={Colors.white} />
-                <Text style={styles.uploadButtonText}>Take Photo</Text>
+                <Text style={styles.uploadButtonText}>{t.reportIssue.takePhoto}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.uploadButton} onPress={pickImage}>
                 <Ionicons name="images" size={20} color={Colors.white} />
-                <Text style={styles.uploadButtonText}>Choose from Library</Text>
+                <Text style={styles.uploadButtonText}>{t.reportIssue.chooseFromLibrary}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -228,7 +242,7 @@ export default function ReportIssueScreen() {
               <Ionicons name="analytics" size={24} color={Colors.communityGreen} />
               <Text style={styles.analysisTitle}>Newell AI</Text>
             </View>
-            <Text style={styles.analysisSubtitle}>Analyzing image...</Text>
+            <Text style={styles.analysisSubtitle}>{t.reportIssue.analyzing}</Text>
             <ActivityIndicator
               size="large"
               color={Colors.communityGreen}
@@ -243,12 +257,12 @@ export default function ReportIssueScreen() {
               <Ionicons name="checkmark-circle" size={24} color={Colors.communityGreen} />
               <Text style={styles.analysisTitle}>Newell AI</Text>
             </View>
-            <Text style={styles.analysisSubtitle}>Analysis complete</Text>
+            <Text style={styles.analysisSubtitle}>{t.reportIssue.analysisComplete}</Text>
 
             <View style={styles.analysisResults}>
               <View style={styles.resultRow}>
                 <Ionicons name="checkmark-circle" size={20} color={Colors.success} />
-                <Text style={styles.resultLabel}>Detected:</Text>
+                <Text style={styles.resultLabel}>{t.reportIssue.detected}:</Text>
                 <Text style={styles.resultValue}>{aiAnalysis.detected}</Text>
               </View>
 
@@ -258,20 +272,20 @@ export default function ReportIssueScreen() {
                   size={20}
                   color={getUrgencyColor(aiAnalysis.urgency)}
                 />
-                <Text style={styles.resultLabel}>Urgency:</Text>
+                <Text style={styles.resultLabel}>{t.reportIssue.urgency}:</Text>
                 <Text
                   style={[
                     styles.resultValue,
                     { color: getUrgencyColor(aiAnalysis.urgency) },
                   ]}
                 >
-                  {aiAnalysis.urgency} {aiAnalysis.urgency === 'High' && '(Safety Hazard)'}
+                  {aiAnalysis.urgency === 'High' ? t.reportIssue.high : aiAnalysis.urgency === 'Medium' ? t.reportIssue.medium : t.reportIssue.low} {aiAnalysis.urgency === 'High' && `(${t.reportIssue.safetyHazard})`}
                 </Text>
               </View>
 
               <View style={styles.resultRow}>
                 <Ionicons name="bulb" size={20} color={Colors.communityGreen} />
-                <Text style={styles.resultLabel}>Suggested Action:</Text>
+                <Text style={styles.resultLabel}>{t.reportIssue.suggestedAction}:</Text>
                 <Text style={styles.resultValue}>{aiAnalysis.suggestedAction}</Text>
               </View>
             </View>
@@ -281,26 +295,26 @@ export default function ReportIssueScreen() {
         {/* Additional Details */}
         {imageUri && (
           <View style={styles.detailsCard}>
-            <Text style={styles.sectionTitle}>Additional Details (Optional)</Text>
+            <Text style={styles.sectionTitle}>{t.reportIssue.additionalDetails}</Text>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Title</Text>
+              <Text style={styles.label}>{t.reportIssue.issueTitle}</Text>
               <TextInput
                 style={styles.input}
                 value={title}
                 onChangeText={setTitle}
-                placeholder="Brief description"
+                placeholder={t.reportIssue.titlePlaceholder}
                 placeholderTextColor={Colors.gray400}
               />
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Description</Text>
+              <Text style={styles.label}>{t.reportIssue.description}</Text>
               <TextInput
                 style={[styles.input, styles.textArea]}
                 value={description}
                 onChangeText={setDescription}
-                placeholder="Additional context or details..."
+                placeholder={t.reportIssue.descriptionPlaceholder}
                 placeholderTextColor={Colors.gray400}
                 multiline
                 numberOfLines={4}
@@ -320,7 +334,7 @@ export default function ReportIssueScreen() {
             onPress={handleSubmit}
             disabled={!aiAnalysis || isAnalyzing}
           >
-            <Text style={styles.submitButtonText}>Submit Report</Text>
+            <Text style={styles.submitButtonText}>{t.reportIssue.submit}</Text>
           </TouchableOpacity>
         )}
 

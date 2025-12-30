@@ -15,10 +15,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { moderateContent, getSuggestionForImprovement } from '@/utils/aiModeration';
+import { useLanguage } from '@/context/LanguageContext';
 import { Colors, Spacing, BorderRadius, Typography, Shadows } from '@/constants/theme';
 
 export default function CreatePostScreen() {
   const router = useRouter();
+  const { t, language } = useLanguage();
   const [content, setContent] = useState('');
   const [isChecking, setIsChecking] = useState(false);
   const [moderationFeedback, setModerationFeedback] = useState<{
@@ -29,7 +31,7 @@ export default function CreatePostScreen() {
 
   const handleCheckContent = async () => {
     if (!content.trim()) {
-      Alert.alert('Empty Post', 'Please enter some content for your post.');
+      Alert.alert(t.createPost.emptyPost, t.createPost.enterContent);
       return;
     }
 
@@ -37,7 +39,7 @@ export default function CreatePostScreen() {
     setModerationFeedback(null);
 
     try {
-      const result = await moderateContent(content);
+      const result = await moderateContent(content, language);
       setModerationFeedback(result);
 
       if (result.isApproved) {
@@ -46,7 +48,7 @@ export default function CreatePostScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       }
     } catch {
-      Alert.alert('Error', 'Failed to check content. Please try again.');
+      Alert.alert(t.common.error, t.createPost.checkError);
     } finally {
       setIsChecking(false);
     }
@@ -57,12 +59,12 @@ export default function CreatePostScreen() {
 
     setIsChecking(true);
     try {
-      const improved = await getSuggestionForImprovement(content);
+      const improved = await getSuggestionForImprovement(content, language);
       setContent(improved);
       setModerationFeedback(null);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {
-      Alert.alert('Error', 'Failed to get suggestion. Please try again.');
+      Alert.alert(t.common.error, t.createPost.suggestionError);
     } finally {
       setIsChecking(false);
     }
@@ -71,16 +73,16 @@ export default function CreatePostScreen() {
   const handlePost = () => {
     if (!moderationFeedback?.isApproved) {
       Alert.alert(
-        'Content Not Approved',
-        'Please check your content with AI moderation before posting.'
+        t.createPost.contentNotApproved,
+        t.createPost.checkBeforePosting
       );
       return;
     }
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    Alert.alert('Success', 'Your post has been shared with the community!', [
+    Alert.alert(t.createPost.postSuccess, t.createPost.postPublished, [
       {
-        text: 'OK',
+        text: t.common.ok,
         onPress: () => router.back(),
       },
     ]);
@@ -92,7 +94,7 @@ export default function CreatePostScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <Ionicons name="close" size={24} color={Colors.text} />
         </TouchableOpacity>
-        <Text style={styles.title}>Create Post</Text>
+        <Text style={styles.title}>{t.createPost.title}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -108,7 +110,7 @@ export default function CreatePostScreen() {
               setContent(text);
               setModerationFeedback(null);
             }}
-            placeholder="What&apos;s happening in your neighborhood?"
+            placeholder={t.createPost.placeholder}
             placeholderTextColor={Colors.gray400}
             multiline
             numberOfLines={8}
@@ -118,7 +120,7 @@ export default function CreatePostScreen() {
           <View style={styles.helperContainer}>
             <Ionicons name="shield-checkmark" size={16} color={Colors.communityGreen} />
             <Text style={styles.helperText}>
-              AI will check your post to ensure it&apos;s friendly and helpful
+              {t.createPost.helperText}
             </Text>
           </View>
         </View>
@@ -127,7 +129,7 @@ export default function CreatePostScreen() {
         {isChecking && (
           <View style={styles.checkingCard}>
             <ActivityIndicator size="small" color={Colors.communityGreen} />
-            <Text style={styles.checkingText}>Checking with AI moderation...</Text>
+            <Text style={styles.checkingText}>{t.createPost.checking}</Text>
           </View>
         )}
 
@@ -148,7 +150,7 @@ export default function CreatePostScreen() {
                 color={moderationFeedback.isApproved ? Colors.success : Colors.warmAmber}
               />
               <Text style={styles.resultTitle}>
-                {moderationFeedback.isApproved ? 'Content Approved!' : 'Needs Improvement'}
+                {moderationFeedback.isApproved ? t.createPost.contentApproved : t.createPost.needsImprovement}
               </Text>
             </View>
 
@@ -158,10 +160,10 @@ export default function CreatePostScreen() {
 
             {moderationFeedback.suggestion && (
               <>
-                <Text style={styles.suggestionLabel}>AI Suggestion:</Text>
+                <Text style={styles.suggestionLabel}>{t.createPost.aiSuggestion}:</Text>
                 <Text style={styles.suggestionText}>{moderationFeedback.suggestion}</Text>
                 <TouchableOpacity style={styles.useSuggestionButton} onPress={handleUseSuggestion}>
-                  <Text style={styles.useSuggestionText}>Use This Suggestion</Text>
+                  <Text style={styles.useSuggestionText}>{t.createPost.useSuggestion}</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -175,7 +177,7 @@ export default function CreatePostScreen() {
             disabled={isChecking}
           >
             <Ionicons name="shield-checkmark" size={20} color={Colors.white} />
-            <Text style={styles.buttonText}>Check with AI</Text>
+            <Text style={styles.buttonText}>{t.createPost.checkWithAI}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -186,7 +188,7 @@ export default function CreatePostScreen() {
             onPress={handlePost}
             disabled={!moderationFeedback?.isApproved || isChecking}
           >
-            <Text style={styles.buttonText}>Post to Community</Text>
+            <Text style={styles.buttonText}>{t.createPost.postToCommunity}</Text>
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>

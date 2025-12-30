@@ -10,11 +10,13 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useUser } from '@/context/UserContext';
+import { useLanguage, translate } from '@/context/LanguageContext';
 import { Colors, Spacing, BorderRadius, Typography, Shadows } from '@/constants/theme';
 import { ParkingSpot } from '@/types';
 
 export default function ParkingScreen() {
   const { userProfile } = useUser();
+  const { t } = useLanguage();
 
   // Generate parking grid (4x4 grid for demo)
   const parkingSpots: ParkingSpot[] = [
@@ -47,9 +49,9 @@ export default function ParkingScreen() {
   const handleRequestGuestPass = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     Alert.alert(
-      'Guest Pass Requested',
-      'Your neighbors will be notified about your guest arrival.',
-      [{ text: 'OK' }]
+      t.parking.request24hPass,
+      t.parking.guestPassHelper,
+      [{ text: t.common.ok }]
     );
   };
 
@@ -62,22 +64,21 @@ export default function ParkingScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Parking Planner</Text>
+        <Text style={styles.title}>{t.parking.title}</Text>
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* My Unit Info */}
         <View style={styles.infoCard}>
-          <Text style={styles.infoLabel}>My Unit:</Text>
+          <Text style={styles.infoLabel}>{t.parking.myUnit}:</Text>
           <Text style={styles.infoValue}>
-            {userProfile?.apartmentNumber || 'Apt 204'} ({userProfile?.vehicleCount || 2} Cars
-            registered)
+            {userProfile?.apartmentNumber || 'Apt 204'} ({translate(t.parking.carsRegistered, { count: String(userProfile?.vehicleCount || 2) })})
           </Text>
         </View>
 
         {/* Lot Status */}
         <View style={styles.statusCard}>
-          <Text style={styles.statusLabel}>Lot Status:</Text>
+          <Text style={styles.statusLabel}>{t.parking.lotStatus}:</Text>
           <View style={styles.statusBar}>
             <View
               style={[
@@ -89,7 +90,7 @@ export default function ParkingScreen() {
               ]}
             />
           </View>
-          <Text style={styles.statusText}>{occupancyPercentage}% Full</Text>
+          <Text style={styles.statusText}>{translate(t.parking.full, { percent: String(occupancyPercentage) })}</Text>
         </View>
 
         {/* Parking Grid */}
@@ -108,7 +109,7 @@ export default function ParkingScreen() {
                   <Text style={styles.spotLabel}>{spot.label}</Text>
                 )}
                 {spot.type === 'guest' && (
-                  <Text style={styles.guestLabel}>Guest</Text>
+                  <Text style={styles.guestLabel}>{t.parking.guest}</Text>
                 )}
               </View>
             ))}
@@ -119,32 +120,32 @@ export default function ParkingScreen() {
         <View style={styles.legendCard}>
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: Colors.communityGreen }]} />
-            <Text style={styles.legendText}>Your Assigned:</Text>
+            <Text style={styles.legendText}>{t.parking.yourAssigned}:</Text>
             <Text style={styles.legendValue}>
               {assignedSpots.map((s) => s.label).join(', ')}
             </Text>
           </View>
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: Colors.gray300 }]} />
-            <Text style={styles.legendText}>Occupied</Text>
-            <Text style={styles.legendValue}>Neighbor</Text>
+            <Text style={styles.legendText}>{t.parking.occupied}</Text>
+            <Text style={styles.legendValue}>{t.parking.neighbor}</Text>
           </View>
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: Colors.warmAmber }]} />
-            <Text style={styles.legendText}>Guest</Text>
-            <Text style={styles.legendValue}>Spot</Text>
+            <Text style={styles.legendText}>{t.parking.guest}</Text>
+            <Text style={styles.legendValue}>{t.parking.guestSpot}</Text>
           </View>
         </View>
 
         {/* Guest Parking Section */}
         <View style={styles.guestSection}>
-          <Text style={styles.sectionTitle}>Guest Parking</Text>
+          <Text style={styles.sectionTitle}>{t.parking.guestParking}</Text>
           <TouchableOpacity style={styles.guestButton} onPress={handleRequestGuestPass}>
             <Ionicons name="time-outline" size={20} color={Colors.white} />
-            <Text style={styles.guestButtonText}>Request 24h Guest Pass</Text>
+            <Text style={styles.guestButtonText}>{t.parking.request24hPass}</Text>
           </TouchableOpacity>
           <Text style={styles.helperText}>
-            This will notify neighbors about your guest&apos;s arrival and reserve a guest spot.
+            {t.parking.guestPassHelper}
           </Text>
         </View>
       </ScrollView>

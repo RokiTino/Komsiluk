@@ -11,17 +11,19 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useUser } from '@/context/UserContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { Colors, Spacing, BorderRadius, Typography } from '@/constants/theme';
 
 export default function SetupProfile() {
   const [apartmentNumber, setApartmentNumber] = useState('');
   const [vehicleCount, setVehicleCount] = useState('');
   const { updateUserProfile } = useUser();
+  const { t } = useLanguage();
   const router = useRouter();
 
   const handleComplete = async () => {
     if (!apartmentNumber.trim()) {
-      Alert.alert('Missing Information', 'Please enter your apartment/house number.');
+      Alert.alert(t.setup.missingInfo, t.setup.enterApartment);
       return;
     }
 
@@ -35,7 +37,7 @@ export default function SetupProfile() {
       });
       router.replace('/(tabs)/home');
     } catch {
-      Alert.alert('Error', 'Failed to save your profile. Please try again.');
+      Alert.alert(t.common.error, t.setup.failedToSave);
     }
   };
 
@@ -47,40 +49,40 @@ export default function SetupProfile() {
       <View style={styles.content}>
         <View style={styles.header}>
           <Text style={styles.logo}>
-            Neighborhood<Text style={styles.logoHighlight}>hub</Text>
+            {t.appName}
           </Text>
-          <Text style={styles.subtitle}>Welcome to your community</Text>
+          <Text style={styles.subtitle}>{t.setup.welcome}</Text>
         </View>
 
         <View style={styles.form}>
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Apartment/House Number</Text>
+            <Text style={styles.label}>{t.setup.apartmentNumber}</Text>
             <TextInput
               style={styles.input}
               value={apartmentNumber}
               onChangeText={setApartmentNumber}
-              placeholder="e.g., Apt 204"
+              placeholder={t.setup.apartmentPlaceholder}
               placeholderTextColor={Colors.gray400}
             />
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Number of Vehicles</Text>
+            <Text style={styles.label}>{t.setup.vehicleCount}</Text>
             <TextInput
               style={styles.input}
               value={vehicleCount}
               onChangeText={setVehicleCount}
-              placeholder="e.g., 2"
+              placeholder={t.setup.vehiclePlaceholder}
               keyboardType="number-pad"
               placeholderTextColor={Colors.gray400}
             />
             <Text style={styles.helperText}>
-              This helps us manage parking and carpool matching
+              {t.setup.vehicleHelper}
             </Text>
           </View>
 
           <TouchableOpacity style={styles.button} onPress={handleComplete}>
-            <Text style={styles.buttonText}>Complete Setup</Text>
+            <Text style={styles.buttonText}>{t.setup.completeSetup}</Text>
           </TouchableOpacity>
         </View>
       </View>
